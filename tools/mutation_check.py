@@ -59,7 +59,7 @@ def main():
     for fname, old, new, label in MUTANTS:
         with tempfile.TemporaryDirectory(prefix="leakcalc_mut_") as td:
             dst = Path(td) / "leakcalc"
-            shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("__pycache__", ".git"))
+            shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("__pycache__", ".git", ".venv"))
             f = dst / "src" / "leakcalc" / fname
             src = f.read_text(encoding="utf-8")
             if src.count(old) != 1:

@@ -42,6 +42,17 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(set(sub.choices), {m.name for m in interface.METHODS})
         self.assertEqual({c[0] for c in CASES}, {m.name for m in interface.METHODS})
 
+    def test_every_optional_input_is_tested_with_a_non_default_value(self):
+        # A subcommand or tool that silently drops an optional input must fail a test.
+        for m in interface.METHODS:
+            for prm in m.params:
+                if prm.required:
+                    continue
+                with self.subTest(method=m.name, param=prm.name):
+                    used = [c[1][prm.name] for c in CASES if c[0] == m.name and prm.name in c[1]]
+                    self.assertTrue([v for v in used if v != prm.default],
+                                    f"no case gives {m.name} --{prm.name} a non-default value")
+
     def test_json_matches_direct_calls(self):
         for i, (method, inputs, expected) in enumerate(CASES):
             with self.subTest(case=i, method=method):
