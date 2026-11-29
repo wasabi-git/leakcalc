@@ -17,5 +17,13 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 
+[project.optional-dependencies]
+# MCP server (leakcalc-mcp); tested with mcp 2.3.0. The rest of the package needs no third-party packages.
+mcp = ["mcp>=2,<3"]
+
+[project.scripts]
+leakcalc = "leakcalc.cli:main"
+leakcalc-mcp = "leakcalc.mcp_server:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]

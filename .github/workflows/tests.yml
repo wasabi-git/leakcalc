@@ -29,3 +29,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Mutation check (every deliberate error must be caught)
         run: python tools/mutation_check.py
+      - name: Command line from the installed entry point
+        run: leakcalc tipsheet --diameter-in 1/8 --psig 100 --hours 8760 --json
+      - name: Install the optional MCP dependency
+        run: python -m pip install ".[mcp]"
+      - name: MCP server tests (skipped above without the optional dependency)
+        run: python -m unittest discover -s tests -p "test_mcp.py" -v
