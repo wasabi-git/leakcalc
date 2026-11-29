@@ -29,7 +29,8 @@ Full citations and page numbers are in each module's docstring.
 
 ## Install and use
 
-Requires Python 3.10 or later. No third-party dependencies.
+Requires Python 3.10 or later. No third-party dependencies (the optional MCP server needs `mcp`;
+see [Command line and MCP](#command-line-and-mcp)).
 
 ```bash
 pip install .
@@ -50,6 +51,102 @@ kwh_ump = ump.annual_energy_kwh(cfm, kw_full_load=67.5, cfm_rated=360, hours=876
 r = essentials.leak_savings(1/8, line_psig=100, hours=8760, inlet_temp_f=70, line_temp_f=70,
                             adiabatic_eff=essentials.ADIABATIC_EFFICIENCY["rotary_screw"], motor_eff=0.90)
 ```
+
+## Command line and MCP
+
+The same methods are available from a command line and as tools for AI assistants through the
+Model Context Protocol (MCP). Both are thin layers over the modules above: the calculations, the
+defaults and the source pages are the same, and the tests check that every subcommand and every
+MCP tool returns exactly what the module functions return.
+
+### Install
+
+```bash
+pip install .            # from a clone of this repository: the library and the `leakcalc` command
+pip install ".[mcp]"     # also the MCP server `leakcalc-mcp` (adds the official MCP Python SDK, `mcp`)
+```
+
+leakcalc is not on PyPI yet. Once it is, the same extra will install with
+`pip install "leakcalc[mcp]"`. The MCP server needs `mcp` version 2 (tested with 2.3.0); the rest of the
+package still has no third-party dependencies, and imports without `mcp`.
+
+### Command line
+
+One subcommand per method: `essentials`, `essentials-nbs`, `workbook`, `tipsheet`, `ump-leakdown`,
+`ump-savings`, `schmidt-moss`, `schmidt-savings`, `schmidt-demand`, `compare`, and `tables` (the published
+tables and constants). `leakcalc <subcommand> --help` lists every input with its unit and default, and the
+source pages and scope of the method. Diameters can be written as fractions (`1/8`).
+
+```bash
+# Tip Sheet #3: one 1/8-inch sharp-edged leak at 100 psig, all year
+leakcalc tipsheet --diameter-in 1/8 --psig 100 --hours 8760
+
+# UMP Chapter 22, Equation 12 (the worked example on p. 19)
+leakcalc ump-savings --leak-scfm 58 --kw-full-load 67.5 --cfm-rated 360 --hours 4160 --ccaf screw_variable_speed
+
+# Essentials v3 case study inputs, as JSON (full precision, for scripts)
+leakcalc essentials --diameter-in 1/8 --line-psig 115 --hours 8520 --inlet-temp-f 92 --line-temp-f 72 \
+    --motor-eff 0.915 --compressor rotary_screw --json
+
+# every method on the reference leak of docs/algorithm_comparison.md
+leakcalc compare
+```
+
+The default output is a table that repeats the inputs, the source and the scope. `--json` prints the
+same result as JSON. Inputs outside a method's scope (a pressure or diameter that is not in a table,
+unchoked flow, a part-load fraction outside 0 to 1) stop with an error instead of returning a number.
+`python -m leakcalc` works the same as `leakcalc`.
+
+### MCP server
+
+`leakcalc-mcp` serves the methods over stdio as MCP tools: `essentials_leak_savings`,
+`essentials_nbs_table`, `workbook_leak_savings`, `tipsheet_leak_savings`, `ump_leakdown_test`,
+`ump_leak_savings`, `schmidt_moss_flow`, `schmidt_leak_savings`, `schmidt_demand_reduction`,
+`compare_methods` and `list_tables`. Each tool's description gives the source with page numbers and the
+method's scope, and each input has its unit. The tools are marked read-only; they only calculate, and do
+not read or write files or use the network. A result has the inputs, the results (with units in the key
+names), the source, the scope and notes.
+
+Use the full path of `leakcalc-mcp` if the client does not see your `PATH` (find it with
+`where leakcalc-mcp` on Windows or `which leakcalc-mcp` on macOS and Linux).
+
+Claude Desktop: add to `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude/`,
+Windows `%APPDATA%\Claude\`), then quit and reopen Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "leakcalc": {
+      "command": "/full/path/to/leakcalc-mcp"
+    }
+  }
+}
+```
+
+Claude Code:
+
+```bash
+claude mcp add leakcalc -- leakcalc-mcp
+```
+
+Codex: run `codex mcp add leakcalc -- leakcalc-mcp`, or add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.leakcalc]
+command = "leakcalc-mcp"
+```
+
+Other MCP clients (to verify for each client): run the command `leakcalc-mcp` with no arguments over the
+stdio transport.
+
+### Versions and maintenance
+
+leakcalc follows semantic versioning: the version is in `pyproject.toml` and in `leakcalc --version`, and
+every release is archived on Zenodo (see [Citation](#citation)). A change to a published method's
+constants or equations is made only with the page reference that supports it, and is listed in the
+release notes. Please report problems and requests as
+[GitHub issues](https://github.com/wasabi-git/leakcalc/issues). The author intends to maintain the
+package for at least [TBD].
 
 ## Testing
 
@@ -73,6 +170,9 @@ by disagreeing with the source. `tests/test_behaviour.py` adds checks that do no
 on the package's own tables: hand-calculated values, a first-principles check of the
 choked-flow constant, and input guards. See
 [docs/worked_examples.md](docs/worked_examples.md).
+`tests/test_cli.py` and `tests/test_mcp.py` run the command line and the MCP tools on the
+worked-example inputs and check that they return exactly what the module functions return;
+`test_mcp.py` is skipped when `mcp` is not installed.
 
 Known limits of the checks:
 - Values read from figures (Schmidt & Kissock 2005, Figure 2) were read by eye and are labelled approximate. They can only be checked against the original figure.
