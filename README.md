@@ -145,8 +145,7 @@ leakcalc follows semantic versioning: the version is in `pyproject.toml` and in 
 every release is archived on Zenodo (see [Citation](#citation)). A change to a published method's
 constants or equations is made only with the page reference that supports it, and is listed in the
 release notes. Please report problems and requests as
-[GitHub issues](https://github.com/wasabi-git/leakcalc/issues). The author intends to maintain the
-package for at least [TBD].
+[GitHub issues](https://github.com/wasabi-git/leakcalc/issues).
 
 ## Testing
 
@@ -217,10 +216,10 @@ If you use leakcalc, please cite it using the metadata in [CITATION.cff](CITATIO
 archived on Zenodo:
 
 - all versions (resolves to the latest release): DOI [10.5281/zenodo.24121654](https://doi.org/10.5281/zenodo.24121654)
-- version 0.1.0 only: DOI [10.5281/zenodo.24121655](https://doi.org/10.5281/zenodo.24121655)
 
-Cite the version DOI when you need the exact release you used (for example, to reproduce a number); cite the
-all-versions DOI to refer to the software in general.
+Each release also has its own version DOI, listed on that Zenodo record. Cite the version DOI when you need
+the exact release you used (for example, to reproduce a number); cite the all-versions DOI to refer to the
+software in general.
 
 ## License
 
