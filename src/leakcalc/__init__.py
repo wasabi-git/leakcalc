@@ -20,6 +20,6 @@ schmidt     Schmidt & Kissock (2004, 2005): Moss equation and the linear
 compare     The same leak evaluated by every method (used for docs/algorithm_comparison.md).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from . import compare, essentials, schmidt, tipsheet, ump, units, workbook  # noqa: F401
