@@ -50,6 +50,8 @@ MUTANTS = [
      "    if not (0.0 <= fc_after <= 1.0 and 0.0 <= fc_before <= 1.0):",
      "    fc_after = fc_before - delta_cfm / flc_cfm\n    if fc_after < 0 or fc_before > 1:",
      "FC range guard as before the review"),
+    ("ump.py", '    check_fraction("ccaf", ccaf, upper=CCAF_LIMIT, allow_zero=True)\n', "", "CCAF accepts a percentage"),
+    ("essentials.py", '    check_fraction("motor_eff", motor_eff)\n', "", "Essentials motor efficiency accepts a percentage"),
 ]
 
 

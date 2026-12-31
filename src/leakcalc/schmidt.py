@@ -27,7 +27,7 @@ Because the model is linear, cutting demand by dC lowers average power by
 
 import math
 
-from .units import hole_area_in2
+from .units import check_fraction, hole_area_in2
 
 # Moss equation constants [S2004 Eq. 16, PDF p. 8]
 MOSS_CONSTANT = 0.5303             # lbm/s per (in2 * psia / R^0.5)
@@ -66,16 +66,19 @@ def moss_scfm(diameter_in, line_psia, c=C_ROUGH_LEAK):
     reproduce the printed 3.96 scfm (SK04-1); the page image was checked by eye when this
     module was written but is not part of the package.
     """
+    check_fraction("c", c)
     return MOSS_CONSTANT * hole_area_in2(diameter_in) * c * line_psia * 60.0 / (math.sqrt(MOSS_TEMP_R) * MOSS_DENSITY)
 
 
 def fraction_power(fc, fp0):
     """FP = FP0 + (1 - FP0) * FC."""
+    check_fraction("fp0", fp0, allow_zero=True)
     return fp0 + (1.0 - fp0) * fc
 
 
 def fraction_capacity(fp, fp0):
     """Inverse of :func:`fraction_power`: FC = (FP - FP0) / (1 - FP0)."""
+    check_fraction("fp0", fp0, allow_zero=True)
     return (fp - fp0) / (1.0 - fp0)
 
 
@@ -98,6 +101,7 @@ def rule_of_thumb_kw(leak_cfm, cfm_per_bhp=CFM_PER_BHP, kw_per_hp=KW_PER_HP_AS_P
     """"Rule-of-thumb" savings that ignore control mode [S2004 PDF p. 8; S2005 p. 1-136]:
         kW = (cfm / 4.2 cfm per bhp) * 0.75 kW/hp / 90 %
     The papers present this as the method that overestimates savings."""
+    check_fraction("motor_eff", motor_eff)
     return leak_cfm / cfm_per_bhp * kw_per_hp / motor_eff
 
 
@@ -105,4 +109,5 @@ def control_corrected_kw(leak_cfm, fp0, cfm_per_bhp=CFM_PER_BHP, kw_per_hp=KW_PE
     """Leak savings for a compressor described by FP0, sized by the same 4.2 cfm/bhp
     specific capacity: (1 - FP0) x rule-of-thumb kW. Equivalent to
     :func:`demand_reduction_kw` with FLP/FLC = kW per cfm at full load."""
+    check_fraction("fp0", fp0, allow_zero=True)
     return (1.0 - fp0) * rule_of_thumb_kw(leak_cfm, cfm_per_bhp, kw_per_hp, motor_eff)

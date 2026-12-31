@@ -22,6 +22,20 @@ def hole_area_in2(diameter_in):
     return math.pi * diameter_in ** 2 / 4.0
 
 
+def check_fraction(name, value, upper=1.0, allow_zero=False):
+    """Return ``value`` if it is above 0 (or 0, with ``allow_zero``) and at most ``upper``;
+    otherwise raise ValueError.
+
+    It catches a percentage typed where a fraction is expected (97 for 0.97), which would
+    otherwise give a wrong result, often by a factor of 100, without any message."""
+    above_zero = value >= 0 if allow_zero else value > 0
+    if not (above_zero and value <= upper):
+        hint = f"; if {value:g} is a percentage, enter {value / 100:g}" if upper < value <= 100 else ""
+        low = "at least 0" if allow_zero else "above 0"
+        raise ValueError(f"{name} must be a fraction, {low} and at most {upper:g}, not {value:g}{hint}")
+    return value
+
+
 def f_to_rankine(temp_f):
     """Degrees Fahrenheit to degrees Rankine, using +460 as the IAC sources do."""
     return temp_f + 460.0

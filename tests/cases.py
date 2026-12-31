@@ -136,4 +136,7 @@ INVALID = [
     ("essentials", dict(diameter_in="1/8", line_psig=100, hours=1, inlet_temp_f=70, line_temp_f=70, motor_eff=0.9)),
     ("ump-savings", dict(kw_full_load=67.5, cfm_rated=360, hours=1, ccaf="no_such_key", leak_scfm=58)),
     ("schmidt-demand", dict(flp_kw=52, flc_cfm=265, fc_before=0.2, delta_cfm=70, fp0=0.55)),  # FC after < 0
+    ("ump-savings", dict(kw_full_load=67.5, cfm_rated=360, hours=4160, ccaf=97, leak_scfm=58)),  # percent, not fraction
+    ("essentials", dict(diameter_in="1/8", line_psig=115, hours=8520, inlet_temp_f=92, line_temp_f=72, motor_eff=91.5,
+                        compressor="rotary_screw")),                          # percent, not fraction
 ]

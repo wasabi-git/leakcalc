@@ -11,6 +11,48 @@ from leakcalc import compare, essentials, schmidt, tipsheet, ump, workbook  # no
 
 
 class Guards(unittest.TestCase):
+    def test_percentages_are_rejected_where_fractions_are_expected(self):
+        cases = {
+            "ccaf": lambda x: ump.annual_energy_kwh(58, 67.5, 360, 4160, x),
+            "adiabatic_eff": lambda x: essentials.power_loss_hp(20, 100, x, 0.9),
+            "motor_eff": lambda x: essentials.power_loss_hp(20, 100, 0.82, x),
+            "eff": lambda x: workbook.compression_energy_btu_per_lbm(70, 14.7, 114.7, x),
+            "load_factor": lambda x: workbook.annual_energy_kwh(0.05, 70, 8760, x),
+            "cd": lambda x: essentials.free_air_flow_cfm(1 / 8, 100, 70, 70, cd=x),
+            "k": lambda x: workbook.mass_flow_lbm_hr(1 / 8, 114.7, 70, k=x),
+            "c": lambda x: schmidt.moss_scfm(1 / 8, 114.7, c=x),
+            "fp0": lambda x: schmidt.fraction_power(0.5, x),
+            "fp0 (control-corrected)": lambda x: schmidt.control_corrected_kw(20, x),
+            "motor_eff (rule of thumb)": lambda x: schmidt.rule_of_thumb_kw(20, motor_eff=x),
+        }
+        zero_allowed = ("ccaf", "load_factor", "fp0", "fp0 (control-corrected)")
+        for name, f in cases.items():
+            with self.subTest(name=name):
+                if name in zero_allowed:
+                    f(0)
+                else:
+                    with self.assertRaises(ValueError):
+                        f(0)
+                f(0.6)
+                f(1.0)
+                with self.assertRaisesRegex(ValueError, "enter 0.6$"):
+                    f(60)
+                with self.assertRaises(ValueError):
+                    f(-0.6)
+
+    def test_fraction_capacity_rejects_percent_fp0(self):
+        self.assertTrue(math.isclose(schmidt.fraction_capacity(0.8, 0.6), 0.5))
+        with self.assertRaises(ValueError):
+            schmidt.fraction_capacity(0.8, 60)
+
+    def test_ccaf_above_one_is_allowed(self):
+        # the slope of a measured part-load curve can exceed 1
+        self.assertTrue(math.isclose(ump.annual_energy_kwh(58, 67.5, 360, 4160, 1.1), 1.1 * 45240))
+
+    def test_measur_control_adjustment_in_percent(self):
+        # UMP Chapter 22, p. 19: 43,883 kWh. MEASUR takes the same factor as 97 (percent).
+        self.assertTrue(math.isclose(ump.annual_energy_kwh(58, 67.5, 360, 4160, 97 / 100), 43883, abs_tol=0.5))
+
     def test_essentials_requires_choked_flow(self):
         # 10 psig: 14.7 / 24.7 = 0.595 > 0.5283, not choked
         with self.assertRaises(ValueError):

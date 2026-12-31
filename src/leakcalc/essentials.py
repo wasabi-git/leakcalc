@@ -22,7 +22,7 @@ Notes on transcription
 
 import math
 
-from .units import PSIA_STD_ATM, f_to_rankine, hole_area_in2
+from .units import PSIA_STD_ATM, check_fraction, f_to_rankine, hole_area_in2
 
 C4_SONIC = 28.37          # isentropic sonic volumetric flow constant, ft/(s*R^0.5), p. 196
 C5_S_PER_MIN = 60.0       # p. 196
@@ -60,6 +60,7 @@ def free_air_flow_cfm(diameter_in, line_psig, inlet_temp_f, line_temp_f, n_leaks
     Raises ValueError if the flow is not choked; the manual gives no equation for
     unchoked flow.
     """
+    check_fraction("cd", cd)
     line_psia = line_psig + atm_psia
     if not is_choked(line_psia, atm_psia):
         raise ValueError("flow is not choked (Pi/Pl >= 0.5283); the manual's equation does not apply")
@@ -72,7 +73,11 @@ def power_loss_hp(free_air_cfm, discharge_psig, adiabatic_eff, motor_eff, stages
     """Electrical power needed to compress the leaked air, hp (p. 196).
 
         L = Pi*C6*Vf * k/(k-1) * N * C7 * [ (Po/Pi)^((k-1)/(k*N)) - 1 ] / (Ea * Em)
+
+    Efficiencies are fractions (0.915, not 91.5), above 0 and at most 1.
     """
+    check_fraction("adiabatic_eff", adiabatic_eff)
+    check_fraction("motor_eff", motor_eff)
     po_psia = discharge_psig + atm_psia
     work = (atm_psia * IN2_PER_FT2 * free_air_cfm * k / (k - 1) * stages * C7_HP_MIN_PER_FT_LBF
             * ((po_psia / atm_psia) ** ((k - 1) / (k * stages)) - 1.0))

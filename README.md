@@ -97,6 +97,10 @@ same result as JSON. Inputs outside a method's scope (a pressure or diameter tha
 unchoked flow, a part-load fraction outside 0 to 1) stop with an error instead of returning a number.
 `python -m leakcalc` works the same as `leakcalc`.
 
+Efficiencies, load factors, discharge coefficients, `fp0` and `ccaf` are fractions, and values outside their
+range stop with an error. This catches a percentage typed by mistake (`--ccaf 97`, `--motor-eff 91.5`).
+MEASUR takes its compressor control adjustment in percent: 97 there is `--ccaf 0.97` here.
+
 ### MCP server
 
 `leakcalc-mcp` serves the methods over stdio as MCP tools: `essentials_leak_savings`,
